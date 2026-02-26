@@ -872,3 +872,22 @@ func Test_ClearTable(t *testing.T) {
 	table.Clear()
 	assert.Equal(t, true, table.IsEmpty())
 }
+
+func Test_SetColumnMaxWidth(t *testing.T) {
+	builder := &strings.Builder{}
+	table := New(builder)
+	table.SetColumnMaxWidth(10)
+	table.SetAvailableWidth(30)
+	table.SetHeaders("ID", "Notes")
+	table.AddRow("1", "Hello this is a long note")
+	table.Render()
+	assertMultilineEqual(t, `
+┌────┬────────────┐
+│ ID │   Notes    │
+├────┼────────────┤
+│ 1  │ Hello this │
+│    │ is a long  │
+│    │ note       │
+└────┴────────────┘
+`, "\n"+builder.String())
+}
