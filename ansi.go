@@ -50,7 +50,10 @@ func simplifyANSI(input string) string {
 	return parts[len(parts)-1]
 }
 
-func (a ansiBlob) Cut(index int) (ansiBlob, ansiBlob) {
+// Cut splits the blob at the given display width, measured the same way as
+// Len (using runewidth). The first returned blob has a display width no greater
+// than width; the remainder is returned as the second blob.
+func (a ansiBlob) Cut(width int) (ansiBlob, ansiBlob) {
 	var current int
 	var outputBefore string
 	var outputAfter string
@@ -60,15 +63,30 @@ func (a ansiBlob) Cut(index int) (ansiBlob, ansiBlob) {
 			outputAfter += segment.style + segment.value
 			continue
 		}
-		if index < current+utf8.RuneCountInString(segment.value) {
-			localIndex := index - current
-			outputBefore += string([]rune(segment.value)[:localIndex])
-			outputAfter = segment.style + string([]rune(segment.value)[localIndex:])
+		segWidth := runewidth.StringWidth(segment.value)
+		if width < current+segWidth {
+			runes := []rune(segment.value)
+			localWidth := width - current
+			split := 0
+			used := 0
+			for i, r := range runes {
+				rw := runewidth.RuneWidth(r)
+				if used+rw > localWidth {
+					break
+				}
+				used += rw
+				split = i + 1
+			}
+			if split == 0 && len(runes) > 0 {
+				split = 1 // always make progress, even if a wide rune overflows
+			}
+			outputBefore += string(runes[:split])
+			outputAfter = segment.style + string(runes[split:])
 			found = true
 			continue
 		}
 		outputBefore += segment.style + segment.value
-		current += utf8.RuneCountInString(segment.value)
+		current += segWidth
 	}
 	return newANSI(outputBefore), newANSI(outputAfter)
 }

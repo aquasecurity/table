@@ -67,6 +67,12 @@ func Test_TextWrapping(t *testing.T) {
 			wrap:  10,
 			want:  []string{"\x1b[37mhello this", "should", "be\x1b[38mover 4", "lines!"},
 		},
+		{
+			name:  "break wide CJK word on display width",
+			input: "漢字漢字漢字漢字漢字",
+			wrap:  10,
+			want:  []string{"漢字漢字-", "漢字漢字-", "漢字"},
+		},
 	}
 
 	for _, test := range tests {
