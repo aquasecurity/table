@@ -37,6 +37,7 @@ type Table struct {
 	availableWidth      int
 	headerVerticalAlign Alignment
 	headerLine          bool
+	footerLine          bool
 	fillWidth           bool
 }
 
@@ -117,6 +118,7 @@ func New(w io.Writer) *Table {
 		availableWidth:      availableWidth,
 		headerVerticalAlign: AlignTop,
 		headerLine:          true,
+		footerLine:          true,
 	}
 }
 
@@ -795,6 +797,12 @@ func (t *Table) SetFooterColSpans(rowIndex int, colSpans ...int) {
 	t.footerColspans[rowIndex] = colSpans
 }
 
+
+// SetFooterLine sets whether to render a horizontal line above the footers.
+func (t *Table) SetFooterLine(enabled bool) {
+	t.footerLine = enabled
+}
+
 func (t *Table) getColspan(header bool, footer bool, row int, col int) int {
 	var target map[int][]int
 	switch {
@@ -821,10 +829,10 @@ func (t *Table) getColspan(header bool, footer bool, row int, col int) int {
 
 // renders the line above a row
 func (t *Table) renderLineAbove(row iRow, prev iRow) {
-
 	// don't draw top border if disabled
 	if (row.first && !t.borders.Top) ||
 		(prev.header && !row.header && !t.headerLine) ||
+		(!prev.footer && row.footer && !t.footerLine) ||
 		(!prev.header && !row.footer && !t.rowLines && !row.first) {
 		return
 	}
