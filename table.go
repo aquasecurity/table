@@ -36,6 +36,7 @@ type Table struct {
 	footerColspans      map[int][]int
 	availableWidth      int
 	headerVerticalAlign Alignment
+	headerLine          bool
 	fillWidth           bool
 }
 
@@ -115,6 +116,7 @@ func New(w io.Writer) *Table {
 		footerColspans:      make(map[int][]int),
 		availableWidth:      availableWidth,
 		headerVerticalAlign: AlignTop,
+		headerLine:          true,
 	}
 }
 
@@ -187,6 +189,11 @@ func (t *Table) SetHeaderAlignment(columns ...Alignment) {
 
 func (t *Table) SetHeaderVerticalAlignment(a Alignment) {
 	t.headerVerticalAlign = a
+}
+
+// SetHeaderLine sets whether to render a horizontal line below the headers.
+func (t *Table) SetHeaderLine(enabled bool) {
+	t.headerLine = enabled
 }
 
 // SetFooterAlignment sets the alignment of each footer. Should be specified for each footer in the supplied data.
@@ -817,6 +824,7 @@ func (t *Table) renderLineAbove(row iRow, prev iRow) {
 
 	// don't draw top border if disabled
 	if (row.first && !t.borders.Top) ||
+		(prev.header && !row.header && !t.headerLine) ||
 		(!prev.header && !row.footer && !t.rowLines && !row.first) {
 		return
 	}
