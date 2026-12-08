@@ -113,6 +113,27 @@ func Test_Footers_No_RowLines(t *testing.T) {
 `, "\n"+builder.String())
 }
 
+func Test_NoHeaderLine(t *testing.T) {
+	builder := &strings.Builder{}
+	table := New(builder)
+	table.SetHeaders("A", "B", "C")
+	table.SetHeaderLine(false)
+	table.SetRowLines(false)
+	table.AddRow("1", "2", "3")
+	table.AddRow("4", "5", "6")
+	table.AddRow("7", "8", "9")
+	table.Render()
+
+	assertMultilineEqual(t, `
+┌───┬───┬───┐
+│ A │ B │ C │
+│ 1 │ 2 │ 3 │
+│ 4 │ 5 │ 6 │
+│ 7 │ 8 │ 9 │
+└───┴───┴───┘
+`, "\n"+builder.String())
+}
+
 func Test_VaryingWidths(t *testing.T) {
 	builder := &strings.Builder{}
 	table := New(builder)
