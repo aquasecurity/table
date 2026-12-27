@@ -32,8 +32,14 @@ func wrapText(input string, wrapSize int) []ansiBlob {
 		if len(words) > 0 {
 			words = append(words, ansiBlob{{value: "\n"}})
 		}
-		in = strings.TrimSpace(in)
-		lineWords := newANSI(in).Words()
+		lineWords := newANSI(strings.TrimSpace(in)).Words()
+		if len(lines) > 1 && len(lineWords) > 0 {
+			// Keep the indentation with the first word if both fit on the line.
+			indent := len(in) - len(strings.TrimLeft(in, " "))
+			if indent > 0 && indent+lineWords[0].Len() <= wrapSize {
+				lineWords[0] = newANSI(in[:indent] + lineWords[0].String())
+			}
+		}
 		for _, word := range lineWords {
 			// word won't fit on a line by itself, so split it
 			for word.Len() > wrapSize {
@@ -49,6 +55,10 @@ func wrapText(input string, wrapSize int) []ansiBlob {
 
 	var output []ansiBlob
 	var current ansiBlob
+	flush := func() {
+		// Remove only the space added between words, preserving leading spaces.
+		output = append(output, newANSI(strings.TrimSuffix(current.String(), " ")))
+	}
 
 	for _, word := range words {
 
@@ -56,10 +66,10 @@ func wrapText(input string, wrapSize int) []ansiBlob {
 
 		switch {
 		case word.String() == "\n":
-			output = append(output, current.TrimSpace())
+			flush()
 			current = newANSI("")
 		case available == 0: // no room left on line, start a new one with the word added to it
-			output = append(output, current.TrimSpace())
+			flush()
 			current = word
 			if current.Len() < wrapSize {
 				current = newANSI(current.String() + " ")
@@ -69,7 +79,7 @@ func wrapText(input string, wrapSize int) []ansiBlob {
 		case current.Len()+word.Len() < wrapSize: // word fits on line, add it with a space afterwards
 			current = newANSI(current.String() + word.String() + " ")
 		default: // word won't fit so start a new line
-			output = append(output, current.TrimSpace())
+			flush()
 			current = word
 			if current.Len() < wrapSize {
 				current = newANSI(current.String() + " ")
@@ -77,7 +87,7 @@ func wrapText(input string, wrapSize int) []ansiBlob {
 		}
 	}
 	if current.Len() > 0 {
-		output = append(output, current.TrimSpace())
+		flush()
 	}
 
 	if len(output) == 0 {
