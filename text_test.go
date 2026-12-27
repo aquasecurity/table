@@ -50,6 +50,24 @@ func Test_TextWrapping(t *testing.T) {
 			want:  []string{"hello", "world", "this is a", "long", "sentence."},
 		},
 		{
+			name:  "indented JSON",
+			input: "{\n  \"items\": [\n    1\n  ]\n}",
+			wrap:  12,
+			want:  []string{"{", "  \"items\": [", "    1", "  ]", "}"},
+		},
+		{
+			name:  "indentation counts towards wrap width",
+			input: "list\n  one two",
+			wrap:  7,
+			want:  []string{"list", "  one", "two"},
+		},
+		{
+			name:  "indentation wider than the column",
+			input: "list\n        item",
+			wrap:  4,
+			want:  []string{"list", "item"},
+		},
+		{
 			name:  "empty string",
 			input: "",
 			wrap:  10,
