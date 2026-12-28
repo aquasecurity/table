@@ -571,6 +571,52 @@ func Test_MultipleFooterRows(t *testing.T) {
 `, "\n"+builder.String())
 }
 
+func Test_StackedHeaderColSpans(t *testing.T) {
+	builder := &strings.Builder{}
+	table := New(builder)
+	table.SetHeaderColSpans(0, 2)
+	table.SetHeaderColSpans(1, 2)
+	table.AddHeaders("Header 1")
+	table.AddHeaders("Header 2")
+	table.AddHeaders("Header 3", "Header 4")
+	table.AddRow("Col 1", "Col 2")
+	table.AddFooters("Footer 1", "Footer 2")
+	table.Render()
+	assertMultilineEqual(t, `
+┌─────────────────────┐
+│      Header 1       │
+├─────────────────────┤
+│      Header 2       │
+├──────────┬──────────┤
+│ Header 3 │ Header 4 │
+├──────────┼──────────┤
+│ Col 1    │ Col 2    │
+├──────────┼──────────┤
+│ Footer 1 │ Footer 2 │
+└──────────┴──────────┘
+`, "\n"+builder.String())
+}
+
+func Test_StackedHeaderColSpansWiderSecondHeading(t *testing.T) {
+	builder := &strings.Builder{}
+	table := New(builder)
+	table.SetHeaderColSpans(0, 2)
+	table.SetHeaderColSpans(1, 2)
+	table.AddHeaders("A")
+	table.AddHeaders("Long header")
+	table.AddRow("1", "2")
+	table.Render()
+	assertMultilineEqual(t, `
+┌─────────────┐
+│      A      │
+├─────────────┤
+│ Long header │
+├──────┬──────┤
+│ 1    │ 2    │
+└──────┴──────┘
+`, "\n"+builder.String())
+}
+
 func Test_HeaderColSpan(t *testing.T) {
 	builder := &strings.Builder{}
 	table := New(builder)

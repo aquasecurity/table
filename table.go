@@ -603,13 +603,15 @@ func (t *Table) applyColSpans(formatted []iRow) []iRow {
 			start := t.getRealIndex(row, job.relativeCol)
 			stop := t.getRealIndex(row, job.relativeCol+job.span)
 			for j := start; j < stop; j++ {
+				if j > start {
+					rowWidth += 1 + 2*t.padding
+				}
 				rowWidth += row.cols[j].width
 			}
 			if rowWidth > childrenWidth {
 				childrenWidth = rowWidth
 			}
 		}
-		childrenWidth += (job.span - 1) * (1 + (2 * t.padding))
 
 		switch {
 		case childrenWidth == targetWidth:
@@ -628,7 +630,7 @@ func (t *Table) applyColSpans(formatted []iRow) []iRow {
 			// we can do this by sharing the extra space between them
 			available := targetWidth - childrenWidth
 			share := available / job.span
-			remainder := available - (share * (job.span - 1))
+			remainder := available % job.span
 
 			// allocate each child some room
 			for i, row := range formatted {
@@ -638,9 +640,9 @@ func (t *Table) applyColSpans(formatted []iRow) []iRow {
 				start := t.getRealIndex(row, job.relativeCol)
 				stop := t.getRealIndex(row, job.relativeCol+job.span)
 				for j := start; j < stop; j++ {
-					amount := share
+					amount := share * row.cols[j].span
 					if j == stop-1 {
-						amount = remainder
+						amount += remainder
 					}
 					row.cols[j].width += amount
 					for k, line := range row.cols[j].lines {
